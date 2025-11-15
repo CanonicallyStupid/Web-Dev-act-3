@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Authentication Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .bg-coffee-break {
+        background-image: url("https://placehold.co/1920x1080/E5C49A/3A2F2B?text=Coffee%20Break%20Background");
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+      .bg-custom-coffee {
+        background-image: url("image_df0e4a.jpg");
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "primary-brown": "#C2A68C",
+              "dark-brown": "#957C62",
+            },
+            spacing: {
+              50: "12.5rem",
+            },
+          },
+        },
+      };
+    </script>
+    <script>
+      function clearError(inputElement, errorElement) {
+        inputElement.classList.remove(
+          "border-red-500",
+          "ring-2",
+          "ring-red-500"
+        );
+        inputElement.classList.add(
+          "border-gray-300",
+          "focus:ring-primary-brown"
+        );
+        errorElement.classList.add("hidden");
+      }
+
+      function applyError(inputElement, errorElement) {
+        inputElement.classList.remove(
+          "border-gray-300",
+          "focus:ring-primary-brown"
+        );
+        inputElement.classList.add("border-red-500", "ring-2", "ring-red-500");
+        errorElement.classList.remove("hidden");
+      }
+
+      function showScreen(screenIdToShow) {
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("register-screen").classList.add("hidden");
+        document.getElementById("index-screen").classList.add("hidden");
+
+        document.getElementById(screenIdToShow).classList.remove("hidden");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const goRegisterBtn = document.getElementById("go-register-from-login");
+        const goLoginBtn = document.getElementById("go-login-from-register");
+        const indexScreen = document.getElementById("index-screen");
+        const welcomeModal = document.getElementById("welcome-modal");
+        const mainContent = document.getElementById("main-content");
+
+        showScreen("login-screen");
+
+        const loggedInUserDisplay = document.getElementById("logged-in-user");
+        const enterBtn = document.getElementById("enter-btn");
+
+        goRegisterBtn.addEventListener("click", () => {
+          showScreen("register-screen");
+        });
+
+        goLoginBtn.addEventListener("click", () => {
+          showScreen("login-screen");
+        });
+
+        enterBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+
+          welcomeModal.classList.add("hidden");
+
+          indexScreen.classList.remove(
+            "bg-gray-900",
+            "bg-opacity-70",
+            "items-center",
+            "justify-center"
+          );
+          indexScreen.classList.add("flex-col", "p-0");
+
+          mainContent.classList.remove("hidden", "opacity-0");
+        });
+
+        const loginForm = document.getElementById("login-form");
+        const loginUsernameInput = document.getElementById("login-username");
+        const loginPasswordInput = document.getElementById("login-password");
+        const loginUsernameError = document.getElementById(
+          "login-username-error"
+        );
+        const loginPasswordError = document.getElementById(
+          "login-password-error"
+        );
+
+        const toggleLoginPasswordBtn = document.getElementById(
+          "toggle-login-password"
+        );
+        const loginEyeOpenIcon = document.getElementById("login-eye-open-icon");
+        const loginEyeClosedIcon = document.getElementById(
+          "login-eye-closed-icon"
+        );
+
+        toggleLoginPasswordBtn.addEventListener("click", () => {
+          const isPassword = loginPasswordInput.type === "password";
+          loginPasswordInput.type = isPassword ? "text" : "password";
+
+          loginEyeClosedIcon.classList.toggle("hidden", !isPassword);
+          loginEyeOpenIcon.classList.toggle("hidden", isPassword);
+        });
+
+        loginForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          clearError(loginUsernameInput, loginUsernameError);
+          clearError(loginPasswordInput, loginPasswordError);
+
+          let isValid = true;
+          const username = loginUsernameInput.value.trim();
+          const password = loginPasswordInput.value.trim();
+
+          if (username === "") {
+            applyError(loginUsernameInput, loginUsernameError);
+            isValid = false;
+          }
+
+          if (password === "") {
+            applyError(loginPasswordInput, loginPasswordError);
+            isValid = false;
+          }
+
+          if (isValid) {
+            console.log("Login successful attempt (placeholder):", {
+              username,
+              password,
+            });
+            loggedInUserDisplay.textContent = username;
+
+            indexScreen.classList.add(
+              "bg-gray-900",
+              "bg-opacity-70",
+              "items-center",
+              "justify-center"
+            );
+            indexScreen.classList.remove("flex-col", "p-0", "bg-transparent");
+            welcomeModal.classList.remove("hidden");
+            mainContent.classList.add("hidden", "opacity-0");
+
+            showScreen("index-screen");
+          } else {
+            if (username === "") {
+              loginUsernameInput.focus();
+            } else if (password === "") {
+              loginPasswordInput.focus();
+            }
+          }
+        });
+
+        loginUsernameInput.addEventListener("input", () => {
+          if (loginUsernameInput.value.trim() !== "") {
+            clearError(loginUsernameInput, loginUsernameError);
+          }
+        });
+        loginPasswordInput.addEventListener("input", () => {
+          if (loginPasswordInput.value.trim() !== "") {
+            clearError(loginPasswordInput, loginPasswordError);
+          }
+        });
+
+        const regForm = document.getElementById("register-form");
+        const regUsernameInput = document.getElementById("reg-username");
+        const regPasswordInput = document.getElementById("reg-password");
+        const regUsernameError = document.getElementById("reg-username-error");
+        const regPasswordError = document.getElementById("reg-password-error");
+        const successMessage = document.getElementById("register-message");
+        const toggleRegPasswordBtn = document.getElementById(
+          "toggle-reg-password"
+        );
+        const regEyeOpenIcon = document.getElementById("reg-eye-open-icon");
+        const regEyeClosedIcon = document.getElementById("reg-eye-closed-icon");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        toggleRegPasswordBtn.addEventListener("click", () => {
+          const isPassword = regPasswordInput.type === "password";
+          regPasswordInput.type = isPassword ? "text" : "password";
+
+          regEyeClosedIcon.classList.toggle("hidden", !isPassword);
+          regEyeOpenIcon.classList.toggle("hidden", isPassword);
+        });
+
+        regForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          clearError(regUsernameInput, regUsernameError);
+          clearError(regPasswordInput, regPasswordError);
+          successMessage.classList.add("hidden");
+
+          let isValid = true;
+          const username = regUsernameInput.value.trim();
+          const password = regPasswordInput.value.trim();
+
+          if (username === "") {
+            applyError(regUsernameInput, regUsernameError);
+            isValid = false;
+          }
+
+          if (password === "") {
+            applyError(regPasswordInput, regPasswordError);
+            isValid = false;
+          }
+
+          if (isValid) {
+            console.log("Registration successful:", { username, password });
+
+            successMessage.classList.remove("hidden");
+            regForm.reset();
+          } else {
+            if (username === "") {
+              regUsernameInput.focus();
+            } else if (password === "") {
+              regPasswordInput.focus();
+            }
+          }
+        });
+
+        regUsernameInput.addEventListener("input", () => {
+          if (regUsernameInput.value.trim() !== "") {
+            clearError(regUsernameInput, regUsernameError);
+          }
+        });
+        regPasswordInput.addEventListener("input", () => {
+          if (regPasswordInput.value.trim() !== "") {
+            clearError(regPasswordInput, regPasswordError);
+          }
+        });
+
+        logoutBtn.addEventListener("click", () => {
+          showScreen("login-screen");
+        });
+      });
+    </script>
+  </head>
+  <body
+    class="relative min-h-screen bg-[url('assets/coffee3.jpg')] bg-cover bg-center"
+  >
+    <div
+      id="login-screen"
+      class="fixed inset-0 flex flex-col items-center justify-center sm:items-start sm:justify-center sm:pl-40 p-4 bg-gray-900 bg-opacity-0 text-black z-40"
+    >
+      <div
+        class="bg-white/90 p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow w-full max-w-sm text-center backdrop-blur-sm border border-gray-200"
+      >
+        <h2 class="text-3xl font-extrabold text-gray-800 mb-6">Welcome Back</h2>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-10 w-10 mx-auto text-dark-brown mb-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M10 2a8 8 0 0 1 8 8c0 1.25-.25 2.5-.75 3.5l-1.5 1.5a4 4 0 0 1-4 0l-1.5-1.5a8 8 0 0 1-8-8 8 8 0 0 1 8-8z"
+          />
+          <path d="M15 15l-3 3" />
+          <path d="M12 2v6" />
+          <path d="M21 15.54A7 7 0 0 0 15 15" />
+          <path d="M3 15.54A7 7 0 0 1 9 15" />
+        </svg>
+
+        <form id="login-form">
+          <div class="mb-4">
+            <input
+              id="login-username"
+              type="text"
+              placeholder="Username"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-brown transition-all"
+            />
+            <p
+              id="login-username-error"
+              class="text-red-500 text-sm font-medium mt-1 text-left hidden"
+            >
+              Username is required.
+            </p>
+          </div>
+
+          <div class="mb-6">
+            <div class="relative w-full">
+              <input
+                id="login-password"
+                type="password"
+                placeholder="Password"
+                class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-brown pr-10 transition-all"
+              />
+              <button
+                id="toggle-login-password"
+                type="button"
+                class="absolute inset-y-0 right-0 mr-2 flex items-center justify-center w-8 text-gray-500 hover:text-gray-900 transition-colors"
+              >
+                <svg
+                  id="login-eye-closed-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-5.523 0-10-4.477-10-10a9.96 9.96 0 011.392-4.89M6.11 6.11A9.96 9.96 0 0112 5c5.523 0 10 4.477 10 10M3 3l18 18"
+                  />
+                </svg>
+                <svg
+                  id="login-eye-open-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-6 h-6 hidden"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+              </button>
+            </div>
+            <p
+              id="login-password-error"
+              class="text-red-500 text-sm font-medium mt-1 text-left hidden"
+            >
+              Password is required.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            id="login-btn"
+            class="w-full py-3 bg-dark-brown text-white font-semibold rounded-lg shadow-lg hover:bg-primary-brown transition-all duration-200 transform hover:scale-[1.01]"
+          >
+            Log In
+          </button>
+        </form>
+
+        <p class="mt-6 text-sm text-gray-600">
+          Don't have an account?
+          <button
+            id="go-register-from-login"
+            class="text-dark-brown hover:text-primary-brown font-medium underline transition-colors"
+          >
+            Register Here
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="register-screen"
+      class="hidden fixed inset-0 flex flex-col items-center justify-center sm:items-start sm:justify-center sm:pl-40 p-4 bg-gray-900 bg-opacity-0 text-black z-40"
+    >
+      <div
+        class="bg-white/90 p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow w-full max-w-sm text-center backdrop-blur-sm border border-gray-200"
+      >
+        <h2 class="text-3xl font-extrabold text-gray-800 mb-6">
+          Create Account
+        </h2>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-10 w-10 mx-auto text-primary-brown mb-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 21V19c4.97 0 9-4.03 9-9h-2c0 3.87-3.13 7-7 7s-7-3.13-7-7H3c0 4.97 4.03 9 9 9z"
+          />
+          <path d="M12 21v-2" />
+          <path d="M12 2c-3.87 0-7 3.13-7 7h14c0-3.87-3.13-7-7-7z" />
+          <path d="M12 9v5" />
+        </svg>
+
+        <form id="register-form">
+          <div class="mb-4">
+            <input
+              id="reg-username"
+              type="text"
+              placeholder="Create username"
+              class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-brown transition-all"
+            />
+            <p
+              id="reg-username-error"
+              class="text-red-500 text-sm font-medium mt-1 text-left hidden"
+            >
+              Username cannot be empty.
+            </p>
+          </div>
+
+          <div class="mb-6">
+            <div class="relative w-full">
+              <input
+                id="reg-password"
+                type="password"
+                placeholder="Create password"
+                class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-brown pr-10 transition-all"
+              />
+              <button
+                id="toggle-reg-password"
+                type="button"
+                class="absolute inset-y-0 right-0 mr-2 flex items-center justify-center w-8 text-gray-500 hover:text-gray-900 transition-colors"
+              >
+                <svg
+                  id="reg-eye-closed-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-6 h-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13.875 18.825A10.05 10.05 0 0112 19c-5.523 0-10-4.477-10-10a9.96 9.96 0 011.392-4.89M6.11 6.11A9.96 9.96 0 0112 5c5.523 0 10 4.477 10 10M3 3l18 18"
+                  />
+                </svg>
+                <svg
+                  id="reg-eye-open-icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-6 h-6 hidden"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+              </button>
+            </div>
+            <p
+              id="reg-password-error"
+              class="text-red-500 text-sm font-medium mt-1 text-left hidden"
+            >
+              Password cannot be empty.
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            id="register-btn"
+            class="w-full py-3 bg-primary-brown text-white font-semibold rounded-lg shadow-lg hover:bg-dark-brown transition-all duration-200 transform hover:scale-[1.01]"
+          >
+            Register
+          </button>
+        </form>
+
+        <p id="register-message" class="text-green-700 font-medium mt-4 hidden">
+          Account created! Please log in.
+        </p>
+
+        <p class="mt-4 text-sm text-gray-600">
+          Already have an account?
+          <button
+            id="go-login-from-register"
+            class="text-dark-brown hover:text-primary-brown font-medium underline transition-colors"
+          >
+            Back to Login
+          </button>
+        </p>
+      </div>
+    </div>
+
+    <div
+      id="index-screen"
+      class="hidden fixed inset-0 flex flex-col items-center justify-center p-4 text-black z-50 bg-gray-900 bg-opacity-70"
+    >
+      <div
+        id="welcome-modal"
+        class="bg-white/90 p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-shadow w-full max-w-lg text-center backdrop-blur-sm border border-gray-200"
+      >
+        <h2 class="text-4xl font-extrabold text-dark-brown mb-4">
+          Welcome to Coffee Time! ☕
+        </h2>
+        <p class="text-gray-700 mb-8 text-lg">
+          You have successfully logged in as
+          <strong id="logged-in-user" class="text-dark-brown">User</strong>.
+        </p>
+        <button
+          id="enter-btn"
+          type="button"
+          class="w-full py-3 bg-dark-brown text-white font-semibold rounded-lg shadow-lg hover:bg-primary-brown transition-all duration-200 transform hover:scale-[1.01]"
+        >
+          Let us Enjoy some Coffee!
+        </button>
+      </div>
+
+      <div
+        id="main-content"
+        class="hidden opacity-0 animate-fade-in w-full h-full p-4"
+      >
+        <nav
+          class="flex justify-between items-center bg-white/95 shadow-md p-4 mx-auto max-w-6xl rounded-lg border border-gray-200"
+        >
+          <h1 class="text-2xl font-extrabold text-dark-brown">
+            It's Coffee Time
+          </h1>
+          <button
+            id="logout-btn"
+            class="px-4 py-2 bg-dark-brown text-white font-semibold rounded-lg shadow-md hover:bg-primary-brown transition-all"
+          >
+            Log out
+          </button>
+        </nav>
+
+        <main
+          class="flex flex-col md:flex-row mt-6 mx-auto max-w-6xl gap-6 h-auto md:h-[calc(100vh-150px)]"
+        >
+          <aside
+            class="flex flex-col bg-white/90 backdrop-blur-md shadow-2xl rounded-xl p-4 w-full md:w-1/4 h-auto md:h-full"
+          >
+            <h2
+              class="text-2xl text-dark-brown font-bold mb-4 border-b pb-2 border-gray-200"
+            >
+              About This Site
+            </h2>
+            <div
+              class="flex-1 bg-white/50 backdrop-blur-sm rounded-lg p-5 mb-6 overflow-y-auto"
+            >
+              <p class="text-gray-800">
+                Welcome to the Coffee Time! This site is your
+                cozy corner to enjoy little coffee facts and recipes ☕
+              </p>
+            </div>
+            <div>
+                <h3
+                    class="text-xl text-dark-brown font-semibold mb-3 border-b pb-2 border-gray-200"
+                >
+                    Quick Links
+                </h3>
+                <ul class="list-disc list-inside text-gray-800 space-y-2">
+                    <li>
+                    <a
+                        href="https://www.allrecipes.com/gallery/coffee-shop-recipes/"
+                        class="text-dark-brown hover:text-primary-brown underline transition-colors"
+                        >Coffee Recipes</a
+                    >
+                    </li>
+                    <li>
+                    <a
+                        href="https://byo.com/articles/10-tips-for-beginners/"
+                        class="text-dark-brown hover:text-primary-brown underline transition-colors"
+                        >Brewing Tips</a
+                    >
+                    </li>
+                    <li>
+                    <a
+                        href="https://www.aboutcoffee.org/origins/history-of-coffee/"
+                        class="text-dark-brown hover:text-primary-brown underline transition-colors"
+                        >More Coffee History</a
+                    >
+                    </li>
+                </ul>
+            </div>
+          </aside>
+
+          <section
+            class="flex flex-col bg-white/90 backdrop-blur-md shadow-2xl rounded-xl p-6 w-full md:flex-1 h-auto md:h-full"
+          >
+            <span>
+                <h2
+                    class="text-2xl text-dark-brown font-bold mb-4 border-b pb-2 border-gray-200"
+                >
+                    Main Content Area
+                </h2>
+                <div
+                    class="flex-1 bg-white/50 backdrop-blur-sm rounded-lg p-5 overflow-y-auto"
+                >
+                    <p class="text-gray-800 font-bold">
+                   All about coffee! 
+                    </p>
+                    <p class="text-gray-800 mt-4">
+                     Coffee is a brewed drink prepared from roasted coffee beans, the seeds of berries from certain Coffea species.
+                    </p>
+                    <p class="text-gray-800 mt-4">
+                     The genus Coffea is native to tropical Africa (specifically having its origin in Ethiopia and Sudan) and Madagascar, the Comoros, Mauritius, and Réunion in the Indian Ocean.
+                    </p>
+                    <p class="text-gray-800 mt-4">
+                        Coffee plants are cultivated in over 70 countries, primarily in the equatorial regions of the Americas, Southeast Asia, India, and Africa.
+                    </p>
+                    <p class="text-gray-800 mt-4">
+                     The two most commonly grown coffee bean types are C.arabica and C.robusta. Once ripe, coffee berries are picked, processed, and dried. Dried coffee seeds (referred to as "beans") are roasted to varying degrees, depending on the desired flavor. Roasted beans are ground and brewed to create coffee as a beverage.
+                    </p>
+                    <p class="text-gray-800 mt-4">
+                     Coffee is darkly colored, bitter, slightly acidic, and has a stimulating effect in humans, primarily due to its caffeine content. It is one of the most popular drinks in the world and can be prepared and presented in a variety of ways (e.g., espresso, French press, caffè latte).
+                    </p>
+                </div>
+            </span>
+                </p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
